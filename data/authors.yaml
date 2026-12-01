@@ -1,24 +1,42 @@
 adam-sensowny:
   is_female: false
   name: Adam Sensowny
+aleksandra-sobkiewicz:
+  is_female: true
+  name: Aleksandra Sobkiewicz
+alicja-bachulska:
+  is_female: true
+  name: Alicja Bachulska
 angelika-frankowska:
   is_female: true
   name: Angelika Frankowska
 arkadiusz-gąsiorek:
   is_female: false
   name: Arkadiusz Gąsiorek
+bartosz-dej:
+  is_female: false
+  name: Bartosz Dej
 bartosz-marcinkowski:
   is_female: false
   name: Bartosz Marcinkowski
+dominik-chelinski:
+  is_female: false
+  name: Dominik Cheliński
 dominik-kacprowski:
   is_female: false
   name: Dominik Kacprowski
+filip-kalinowski:
+  is_female: false
+  name: Filip Kalinowski
 gabriela-palonek:
   is_female: true
   name: Gabriela Palonek
 hubert-norek:
   is_female: false
   name: Hubert Norek
+igor-wadowski:
+  is_female: false
+  name: Igor Wadowski
 jakub-barański:
   is_female: false
   name: Jakub Barański
@@ -28,12 +46,24 @@ jakub-bukowski:
 joanna-pędzich-opioła:
   is_female: true
   name: Joanna Pędzich-Opioła
+justyna-majewska:
+  is_female: true
+  name: Justyna Majewska
 kamil-janda:
   is_female: false
   name: Kamil Janda
+kamil-nowakowski:
+  is_female: false
+  name: Kamil Nowakowski
 katarzyna-brzozowska:
   is_female: true
   name: Katarzyna Brzozowska
+lati-majewska:
+  is_female: true
+  name: Latifa Majewska
+maciej-dzieżyc:
+  is_female: false
+  name: Maciej Dzieżyc
 mateusz-bratkowski:
   is_female: false
   name: Mateusz Bratkowski
