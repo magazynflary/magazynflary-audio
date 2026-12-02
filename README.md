@@ -81,8 +81,14 @@ followed by a CommonMark body. The body may contain only:
 - `{{< pullquote >}}` … `{{< /pullquote >}}` shortcodes (the markers are dropped and the content is read as
   normal text).
 
-Anything else (other heading levels, lists, images, other shortcodes, …) makes the parser fail with a
-`ParserError` pointing at the offending line, rather than silently reading something wrong.
+A Markdown image (`![alt](address "title")`, also inside a link) is read as its alt text, in the place where it
+stands, separated from the text around it by single spaces, with no word added; its title and its address are never
+read. An image without alt text is skipped: a paragraph that has nothing to read besides such images is dropped
+(a known limit: also when it holds other empty content, such as `&nbsp;`, which alone is refused), and a `##`
+section header with nothing to read is refused.
+
+Anything else (other heading levels, lists, raw HTML such as `<img>`, other shortcodes, …) makes the parser fail
+with a `ParserError` pointing at the offending line, rather than silently reading something wrong.
 
 ### Reading prod articles
 

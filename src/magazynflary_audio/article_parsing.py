@@ -23,6 +23,11 @@ SECTION_HEADER_TAG = "h2"
 TEXT_INLINE_TOKENS = {"text"}
 SPACE_INLINE_TOKENS = {"softbreak", "hardbreak"}
 IGNORED_INLINE_TOKENS = {"strong_open", "strong_close", "em_open", "em_close", "link_open", "link_close"}
+IMAGE_INLINE_TOKENS = {"image"}
+"""Read as their alt text, which is the token's own children; the title and the address are attributes, never read"""
+ALT_TEXT_INLINE_TOKENS = {"text_special"}
+"""A backslash escape or an entity, its content the character it stands for; markdown-it turns it into "text"
+everywhere but inside an alt text"""
 
 
 class BlockKind(enum.Enum):
@@ -87,23 +92,24 @@ def _remove_pullquote_markers(body: MarkdownText) -> MarkdownText:
 
 
 def _parse_body(tokens: Sequence[Token]) -> Body:
-    blocks = _blocks(tokens)
-    if not blocks:
-        raise ParserError("Article body is empty")
-
     intro_paragraphs: list[CleanText] = []
     sections: list[tuple[CleanText, list[CleanText]]] = []
-    for block in blocks:
+    for block in _blocks(tokens):
         clean_text = _inline_text(block.inline)
         match block.kind:
             case BlockKind.HEADING:
+                if clean_text is None:
+                    raise ParserError(f"Section header has no text to read: {block.inline.content!r}")
                 sections.append((clean_text, []))
             case BlockKind.PARAGRAPH:
-                paragraphs = sections[-1][1] if sections else intro_paragraphs
-                paragraphs.append(clean_text)
+                if clean_text is not None:
+                    paragraphs = sections[-1][1] if sections else intro_paragraphs
+                    paragraphs.append(clean_text)
             case _:
                 typing.assert_never(block.kind)
 
+    if not intro_paragraphs and not sections:
+        raise ParserError("Article body is empty")
     for header, paragraphs in sections:
         if not paragraphs:
             raise ParserError(f"Section {header!r} has no paragraphs")
@@ -145,19 +151,35 @@ def _blocks(tokens: Sequence[Token]) -> list[Block]:
     return blocks
 
 
-def _inline_text(inline: Token) -> CleanText:
+def _inline_text(inline: Token) -> CleanText | None:
+    """Returns the text of a block, each image read as its alt text between spaces
+
+    None if the block has nothing to read and holds an image (one without alt text): a known limit, such a block is
+    not refused with "Empty text" even if it also holds other content without text.
+    """
+    children = inline.children or []
+    text = _clean(_children_text(children, inline.content))
+    if text:
+        return text
+    if any(child.type in IMAGE_INLINE_TOKENS for child in children):
+        return None
+    raise ParserError(f"Empty text in {inline.content!r}")
+
+
+def _children_text(children: Sequence[Token], block_content: str, *, in_alt: bool = False) -> str:
     parts: list[str] = []
-    for child in inline.children or []:
-        if child.type in TEXT_INLINE_TOKENS:
+    for child in children:
+        if child.type in TEXT_INLINE_TOKENS or (in_alt and child.type in ALT_TEXT_INLINE_TOKENS):
             parts.append(child.content)
         elif child.type in SPACE_INLINE_TOKENS:
             parts.append(" ")
+        elif child.type in IMAGE_INLINE_TOKENS:
+            alt = _children_text(child.children or [], block_content, in_alt=True)
+            if alt.strip():
+                parts.append(f" {alt} ")
         elif child.type not in IGNORED_INLINE_TOKENS:
-            raise ParserError(f"Unsupported inline markdown element {child.type!r} in {inline.content!r}")
-    text = _clean("".join(parts))
-    if not text:
-        raise ParserError(f"Empty text in {inline.content!r}")
-    return text
+            raise ParserError(f"Unsupported inline markdown element {child.type!r} in {block_content!r}")
+    return "".join(parts)
 
 
 def _clean(text: str) -> CleanText:
