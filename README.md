@@ -81,8 +81,33 @@ followed by a CommonMark body. The body may contain only:
 - `{{< pullquote >}}` … `{{< /pullquote >}}` shortcodes (the markers are dropped and the content is read as
   normal text).
 
-Anything else (other heading levels, lists, images, other shortcodes, …) makes the parser fail with a
-`ParserError` pointing at the offending line, rather than silently reading something wrong.
+A Markdown image (`![alt](address "title")`, also inside a link) is read as its alt text, in the place where it
+stands, separated from the text around it by single spaces, with no word added; its title and its address are never
+read. An image without alt text is skipped: a paragraph that has nothing to read besides such images is dropped
+(a known limit: also when it holds other empty content, such as `&nbsp;`, which alone is refused), and a `##`
+section header with nothing to read is refused.
+
+Footnotes are not read. Articles write them as Markdown footnotes `[^label]` (a label without whitespace, like
+`[^1]` or `[^nota]`; `\[^1]` in the Markdown Decap writes works too). A footnote marker is removed from the text
+together with any whitespace before it (also the space after an image's alt text and a `&nbsp;`). A paragraph that
+starts with a marker and a colon (`[^1]: …`, the footnote's text) is skipped whole, including the lines after it in
+the same paragraph (indented or not, after a line break or a hard break, without a blank line). A section in which
+every paragraph is a footnote's text is skipped with its header. Other square brackets (`[sic]`, `[...]`, `[2008]`,
+`[^ 1]`, and digits such as `[12]`) are read as text. A footnote typed by hand - a paragraph or a `##` header that
+starts with one to three digits in square brackets and a colon (`[12]: …`, `\[12]: …`) - makes the parser fail,
+asking for it to be written as a Markdown footnote `[^12]: …`.
+
+Known limits: every `[^…]` without whitespace counts as a marker, so prose such as a regular expression `[^a-z]`
+loses it too, and so does a link whose whole text is `^…` (`[^tutaj](https://…)`). A footnote whose text has a
+single word on its first line (an address, or a word like `Tamże.`) written without the backslash is a link
+reference definition for CommonMark: that line gives no text. Its marker `[^1]` is then a link with the text `^1`,
+which is removed like a marker (a hand-typed `[1]: Tamże.` is not refused for the same reason, and its marker `[1]`
+is read as `1`). The lines after such a first line are not part of the footnote for CommonMark: they are read as an
+ordinary paragraph, or refused if indented. A footnote of several paragraphs (a blank line, then indented text) is
+refused, as its indented part is a code block for CommonMark.
+
+Anything else (other heading levels, lists, raw HTML such as `<img>`, other shortcodes, …) makes the parser fail
+with a `ParserError` pointing at the offending line, rather than silently reading something wrong.
 
 ### Reading prod articles
 
