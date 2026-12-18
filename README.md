@@ -194,3 +194,5 @@ uv run pytest
 ```
 
 CI (`.github/workflows/ci.yml`) runs the same checks: `uv lock --check`, ruff check, ruff format, mypy and pytest.
+
+Code metrics (information, not a gate; config in `code-metrics.toml`): `uvx --from git+https://github.com/magazynflary/code-metrics@v0.1.0 code-metrics .`
