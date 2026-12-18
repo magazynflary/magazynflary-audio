@@ -1,0 +1,15 @@
+# Code metrics: uvx --from git+https://github.com/magazynflary/code-metrics@v0.1.0 code-metrics .
+tool_version = "v0.1.0"
+
+# The package: the CLI, the article parser, the audio assembly and the TTS clients.
+code = ["src"]
+
+# The pytest suite (the TTS is faked there).
+tests = ["tests"]
+
+# No golden files or frozen fixtures: the tests build their inputs in code.
+guarantee = []
+
+# --coverage runs the pytest suite.
+[suite]
+kind = "pytest"
